@@ -2,12 +2,13 @@
   color-scheme: dark;
 
   /* Colors */
-  --color-background: #141414;
-  --color-surface: #202020;
+  --color-background: #080808;
+  --color-surface: #121212;
   --color-text: #eeeeee;
   --color-muted: #a3a3a3;
-  --color-border: #333333;
+  --color-border: #252525;
   --color-accent: #a5bcff;
+  --gold: #d3b77b; /* to match the pcb card */
 
   /* Typography */
   --font-sans:

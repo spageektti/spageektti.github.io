@@ -1,0 +1,320 @@
+---
+import "@/styles/global.css";
+import { Image } from "astro:assets";
+import profilePicture from "@/assets/images/profile.jpg";
+import { site, socialProfiles } from "@/config/site";
+import { getRoute } from "@/i18n/routes";
+import { getAlternateLocale, type Locale } from "@/i18n/ui";
+import { card } from "@/i18n/card";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = card[locale];
+const alternateLocale = getAlternateLocale(locale);
+const path = locale === "en" ? "/card/" : "/pl/card/";
+const alternatePath = locale === "en" ? "/pl/card/" : "/card/";
+const canonical = new URL(path, site.url);
+const alternate = new URL(alternatePath, site.url);
+const title = `${t.title} | ${site.name}`;
+
+function getProfile(name: string) {
+  const profile = socialProfiles.find((profile) => profile.name === name);
+  if (!profile) throw new Error(`Missing social profile: ${name}`);
+  return profile;
+}
+
+const instagram = getProfile("Instagram");
+const github = getProfile("GitHub");
+
+const projectHref = getRoute("projects", locale).path; // tbd
+
+const links = [
+  {
+    name: t.website,
+    icon: "globe",
+    description: t.websiteDescription,
+    href: getRoute("home", locale).path,
+  },
+  {
+    name: instagram.name,
+    icon: "instagram",
+    description: instagram.handle ?? site.username,
+    href: instagram.url,
+  },
+  {
+    name: github.name,
+    icon: "github",
+    description: github.handle ?? site.username,
+    href: github.url,
+  },
+  {
+    name: t.project,
+    icon: "circuit",
+    description: t.projectDescription,
+    href: projectHref,
+  },
+] as const;
+---
+
+<!doctype html>
+<html lang={locale} data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#080808" />
+    <meta name="description" content={t.description} />
+    <meta name="author" content={site.name} />
+    <meta name="generator" content={Astro.generator} />
+    <title>{title}</title>
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang={locale} href={canonical} />
+    <link rel="alternate" hreflang={alternateLocale} href={alternate} />
+    <link
+      rel="alternate"
+      hreflang="x-default"
+      href={new URL("/card/", site.url)}
+    />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={t.description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:site_name" content="perskawiec.cc" />
+    <meta property="og:image" content={new URL("/social.jpg", site.url)} />
+  </head>
+  <body>
+    <main class="calling-card" aria-labelledby="card-title">
+      <div class="card-top">
+        <span>perskawiec.cc</span>
+        <a
+          href={alternatePath}
+          lang={alternateLocale}
+          hreflang={alternateLocale}
+        >
+          {t.changeLanguage}
+        </a>
+      </div>
+
+      <header class="identity">
+        <div>
+          <h1 id="card-title">{site.name}</h1>
+          <p class="bio">
+            {t.intro.map((line) => (
+              <span>{line}</span>
+            ))}
+          </p>
+        </div>
+        <Image
+          src={profilePicture}
+          alt=""
+          width={256}
+          height={256}
+          fit="cover"
+          format="webp"
+          quality={85}
+          priority
+        />
+      </header>
+
+      <nav aria-label={t.linksLabel}>
+        <ul class="card-links">
+          {links.map((link) => (
+            <li>
+              <a href={link.href}>
+                <svg
+                  class="link-icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  {link.icon === "globe" && ( // more data-friendly that a whole icon library import ig xd
+                    <>
+                      <circle cx="12" cy="12" r="9" />
+                      <ellipse cx="12" cy="12" rx="4" ry="9" />
+                      <path d="M3 12h18" />
+                    </>
+                  )}
+                  {link.icon === "instagram" && (
+                    <>
+                      <rect x="3" y="3" width="18" height="18" rx="5" />
+                      <circle cx="12" cy="12" r="4" />
+                      <circle
+                        cx="17.5"
+                        cy="6.5"
+                        r="0.7"
+                        fill="currentColor"
+                        stroke="none"
+                      />
+                    </>
+                  )}
+                  {link.icon === "github" && (
+                    <path d="M9 19c-4.3 1.3-4.3-2.2-6-2.7m12 5v-3.4a3 3 0 0 0-.8-2.2c2.7-.3 5.5-1.3 5.5-6a4.7 4.7 0 0 0-1.3-3.3 4.4 4.4 0 0 0-.1-3.3s-1-.3-3.4 1.3a12 12 0 0 0-6.1 0C6.5 2.8 5.4 3.1 5.4 3.1a4.4 4.4 0 0 0-.1 3.3A4.7 4.7 0 0 0 4 9.7c0 4.7 2.8 5.7 5.5 6a3 3 0 0 0-.8 2.2v3.4" />
+                  )}
+                  {link.icon === "circuit" && (
+                    <>
+                      <rect x="3" y="3" width="18" height="18" rx="2" />
+                      <circle cx="8" cy="8" r="1.5" />
+                      <circle cx="16" cy="16" r="1.5" />
+                      <path d="M9.5 8H16v6.5M8 9.5V16h6.5" />
+                    </>
+                  )}
+                </svg>
+                <span class="link-content">
+                  <span class="link-name">{link.name}</span>
+                  <span class="link-description">{link.description}</span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </main>
+  </body>
+</html>
+
+<style>
+  .calling-card {
+    --gold: #d3b77b;
+    box-sizing: border-box;
+    max-width: 38rem;
+    margin-inline: auto;
+    padding: clamp(2rem, 8vh, 5rem) 1.5rem 3rem;
+  }
+
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    color: var(--color-muted);
+    font-size: 0.875rem;
+  }
+
+  .card-top a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .card-top a:hover {
+    text-decoration: underline;
+  }
+
+  .identity {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(4.5rem, 22vw, 7rem);
+    align-items: center;
+    gap: clamp(1rem, 4vw, 2rem);
+    margin-block: 3rem 2.5rem;
+  }
+
+  .identity h1 {
+    margin: 0;
+    color: var(--color-text);
+    font-size: clamp(1.9rem, 6vw, 2.8rem);
+    font-weight: 650;
+    letter-spacing: -0.035em;
+    line-height: 1.12;
+  }
+
+  .identity p {
+    margin: 0.85rem 0 0;
+    color: var(--color-muted);
+    font-size: 0.95rem;
+    line-height: 1.6;
+  }
+
+  .bio span {
+    display: block;
+  }
+
+  .identity img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: center;
+  }
+
+  .card-links {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .card-links li {
+    margin: 0;
+    padding: 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .card-links a {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.1rem 0;
+    text-decoration: none;
+    color: var(--gold);
+  }
+
+  .link-icon {
+    flex: none;
+    width: 1.35rem;
+    height: 1.35rem;
+  }
+
+  .link-content {
+    min-width: 0;
+  }
+
+  .link-name {
+    display: block;
+    font-weight: 550;
+    font-size: 1.05rem;
+    line-height: 1.4;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+
+  .link-description {
+    display: block;
+    margin-top: 0.3rem;
+    color: var(--color-muted);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  .card-links a:hover .link-name {
+    text-decoration-thickness: 2px;
+  }
+
+  .calling-card a:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 4px;
+  }
+
+  @media (max-width: 360px) {
+    .calling-card {
+      padding-inline: 1.15rem;
+    }
+    .identity {
+      gap: 0.85rem;
+    }
+    .identity h1 {
+      font-size: 1.65rem;
+    }
+  }
+</style>
